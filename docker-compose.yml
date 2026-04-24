@@ -1,0 +1,10 @@
+services:
+  pdf-bot:
+    build: .
+    container_name: pdf-bot
+    restart: unless-stopped
+    env_file:
+      - .env
+    volumes:
+      - ./data:/data
+
