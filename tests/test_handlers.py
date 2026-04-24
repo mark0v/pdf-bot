@@ -36,8 +36,7 @@ class HandlerHelpersTestCase(unittest.TestCase):
             temp_dir.rmdir()
 
     def test_normalize_action_supports_buttons_and_commands(self) -> None:
-        self.assertEqual(normalize_action("Done"), "done")
-        self.assertEqual(normalize_action("Add more"), "add")
+        self.assertEqual(normalize_action("Convert"), "done")
         self.assertEqual(normalize_action("New batch"), "new")
-        self.assertEqual(normalize_action("/cancel"), "cancel")
+        self.assertEqual(normalize_action("Clear"), "cancel")
         self.assertIsNone(normalize_action("hello"))

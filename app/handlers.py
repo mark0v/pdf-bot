@@ -16,11 +16,9 @@ from app.file_utils import (
 from app.sessions import SessionStore, StoredImage
 from app.stirling import StirlingClient, StirlingError
 from app.ui_actions import (
-    BUTTON_ADD_MORE,
-    BUTTON_CANCEL,
-    BUTTON_DONE,
+    BUTTON_CLEAR,
+    BUTTON_CONVERT,
     BUTTON_NEW_BATCH,
-    BUTTON_STATUS,
     normalize_action,
 )
 
@@ -30,9 +28,8 @@ LOGGER = logging.getLogger(__name__)
 def main_keyboard() -> ReplyKeyboardMarkup:
     return ReplyKeyboardMarkup(
         keyboard=[
-            [KeyboardButton(BUTTON_ADD_MORE), KeyboardButton(BUTTON_DONE)],
-            [KeyboardButton(BUTTON_NEW_BATCH), KeyboardButton(BUTTON_STATUS)],
-            [KeyboardButton(BUTTON_CANCEL)],
+            [KeyboardButton(BUTTON_CONVERT), KeyboardButton(BUTTON_NEW_BATCH)],
+            [KeyboardButton(BUTTON_CLEAR)],
         ],
         resize_keyboard=True,
         is_persistent=True,
@@ -57,8 +54,8 @@ async def start_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> N
 
     await update.effective_message.reply_text(
         "Private PDF bot is ready.\n"
-        "Send one or more images, then press Done to receive a PDF.\n"
-        "Use New batch to reset the current batch or Cancel to delete it.",
+        "Send one or more images, then press Convert to receive a PDF.\n"
+        "Use New batch to reset the current batch or Clear to delete it.",
         reply_markup=main_keyboard(),
     )
 
@@ -71,13 +68,11 @@ async def help_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> No
         "Workflow:\n"
         "1. Send images as photos or files.\n"
         "2. Repeat until the batch is complete.\n"
-        "3. Press Done to build one PDF.\n\n"
+        "3. Press Convert to build one PDF.\n\n"
         "Buttons:\n"
-        "Add more - keep uploading images\n"
-        "Done - build PDF\n"
+        "Convert - build PDF\n"
         "New batch - reset current batch\n"
-        "Status - show current batch size\n"
-        "Cancel - delete current batch",
+        "Clear - delete current batch",
         reply_markup=main_keyboard(),
     )
 
@@ -89,7 +84,7 @@ async def new_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Non
     session_store = get_session_store(context)
     await session_store.reset(update.effective_user.id)
     await update.effective_message.reply_text(
-        "Batch reset. Send images and press Done when ready.",
+        "Batch reset. Send images and press Convert when ready.",
         reply_markup=main_keyboard(),
     )
 
@@ -113,7 +108,7 @@ async def cancel_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> 
 
     session_store = get_session_store(context)
     await session_store.clear(update.effective_user.id)
-    await update.effective_message.reply_text("Batch deleted.", reply_markup=main_keyboard())
+    await update.effective_message.reply_text("Batch cleared.", reply_markup=main_keyboard())
 
 
 async def image_message(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
@@ -162,7 +157,7 @@ async def image_message(update: Update, context: ContextTypes.DEFAULT_TYPE) -> N
     if len(session.images) >= settings.max_images_per_batch:
         await message.reply_text(
             f"Batch limit reached. Maximum: {settings.max_images_per_batch} image(s). "
-            "Press Done or New batch.",
+            "Press Convert or New batch.",
             reply_markup=main_keyboard(),
         )
         return
@@ -178,7 +173,7 @@ async def image_message(update: Update, context: ContextTypes.DEFAULT_TYPE) -> N
     session = await session_store.add_image(update.effective_user.id, stored_image)
     await message.reply_text(
         f"Image accepted. Current batch size: {len(session.images)}. "
-        "Send another image or press Done.",
+        "Send another image or press Convert.",
         reply_markup=main_keyboard(),
     )
 
@@ -252,15 +247,6 @@ async def action_button(update: Update, context: ContextTypes.DEFAULT_TYPE) -> N
     if action == "cancel":
         await cancel_command(update, context)
         return
-    if action == "status":
-        await status_command(update, context)
-        return
-    if action == "add":
-        await message.reply_text(
-            "Send the next image.",
-            reply_markup=main_keyboard(),
-        )
-        return
 
     await fallback_text(update, context)
 
@@ -270,7 +256,7 @@ async def fallback_text(update: Update, context: ContextTypes.DEFAULT_TYPE) -> N
         return
 
     await update.effective_message.reply_text(
-        "Send images as photos or image documents, then press Done.",
+        "Send images as photos or image documents, then press Convert.",
         reply_markup=main_keyboard(),
     )
 
