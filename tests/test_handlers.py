@@ -1,12 +1,8 @@
 import unittest
 from pathlib import Path
 
-from app.file_utils import (
-    deduplicate_path,
-    file_too_large_text,
-    is_supported_document,
-    safe_filename,
-)
+from app.file_utils import deduplicate_path, file_too_large_text, is_supported_document, safe_filename
+from app.ui_actions import normalize_action
 
 
 class HandlerHelpersTestCase(unittest.TestCase):
@@ -38,3 +34,10 @@ class HandlerHelpersTestCase(unittest.TestCase):
             for path in temp_dir.glob("*"):
                 path.unlink(missing_ok=True)
             temp_dir.rmdir()
+
+    def test_normalize_action_supports_buttons_and_commands(self) -> None:
+        self.assertEqual(normalize_action("Done"), "done")
+        self.assertEqual(normalize_action("Add more"), "add")
+        self.assertEqual(normalize_action("New batch"), "new")
+        self.assertEqual(normalize_action("/cancel"), "cancel")
+        self.assertIsNone(normalize_action("hello"))

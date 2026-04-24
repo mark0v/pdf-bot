@@ -11,6 +11,7 @@ from telegram.ext import (
 
 from app.config import Settings
 from app.handlers import (
+    action_button,
     cancel_command,
     done_command,
     fallback_text,
@@ -37,6 +38,12 @@ def build_application(settings: Settings) -> Application:
     application.add_handler(CommandHandler("cancel", cancel_command))
     application.add_handler(CommandHandler("done", done_command))
     application.add_handler(MessageHandler(filters.PHOTO | filters.Document.IMAGE, image_message))
+    application.add_handler(
+        MessageHandler(
+            filters.TEXT & ~filters.COMMAND,
+            action_button,
+        )
+    )
     application.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, fallback_text))
     return application
 
