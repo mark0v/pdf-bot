@@ -18,7 +18,6 @@ from app.stirling import StirlingClient, StirlingError
 from app.ui_actions import (
     BUTTON_CLEAR,
     BUTTON_CONVERT,
-    BUTTON_NEW_BATCH,
     normalize_action,
 )
 
@@ -28,8 +27,7 @@ LOGGER = logging.getLogger(__name__)
 def main_keyboard() -> ReplyKeyboardMarkup:
     return ReplyKeyboardMarkup(
         keyboard=[
-            [KeyboardButton(BUTTON_CONVERT), KeyboardButton(BUTTON_NEW_BATCH)],
-            [KeyboardButton(BUTTON_CLEAR)],
+            [KeyboardButton(BUTTON_CONVERT), KeyboardButton(BUTTON_CLEAR)],
         ],
         resize_keyboard=True,
         is_persistent=True,
@@ -55,7 +53,7 @@ async def start_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> N
     await update.effective_message.reply_text(
         "Private PDF bot is ready.\n"
         "Send one or more images, then press Convert to receive a PDF.\n"
-        "Use New batch to reset the current batch or Clear to delete it.",
+        "Use Clear to delete the current batch.",
         reply_markup=main_keyboard(),
     )
 
@@ -71,7 +69,6 @@ async def help_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> No
         "3. Press Convert to build one PDF.\n\n"
         "Buttons:\n"
         "Convert - build PDF\n"
-        "New batch - reset current batch\n"
         "Clear - delete current batch",
         reply_markup=main_keyboard(),
     )
@@ -84,7 +81,7 @@ async def new_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> Non
     session_store = get_session_store(context)
     await session_store.reset(update.effective_user.id)
     await update.effective_message.reply_text(
-        "Batch reset. Send images and press Convert when ready.",
+        "Batch cleared. Send images and press Convert when ready.",
         reply_markup=main_keyboard(),
     )
 
@@ -157,7 +154,7 @@ async def image_message(update: Update, context: ContextTypes.DEFAULT_TYPE) -> N
     if len(session.images) >= settings.max_images_per_batch:
         await message.reply_text(
             f"Batch limit reached. Maximum: {settings.max_images_per_batch} image(s). "
-            "Press Convert or New batch.",
+            "Press Convert or Clear.",
             reply_markup=main_keyboard(),
         )
         return
@@ -240,9 +237,6 @@ async def action_button(update: Update, context: ContextTypes.DEFAULT_TYPE) -> N
     action = normalize_action(message.text)
     if action == "done":
         await done_command(update, context)
-        return
-    if action == "new":
-        await new_command(update, context)
         return
     if action == "cancel":
         await cancel_command(update, context)
