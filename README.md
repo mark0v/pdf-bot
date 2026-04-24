@@ -32,6 +32,12 @@ Telegram bot for private `images -> PDF` conversion through Stirling-PDF.
 docker compose up -d --build
 ```
 
+## Tests
+
+```bash
+python -m unittest discover -s tests
+```
+
 ## VM deploy
 
 The bot expects a reachable Stirling-PDF instance at:

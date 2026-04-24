@@ -1,26 +1,22 @@
 from __future__ import annotations
 
 import logging
-import re
 from pathlib import Path
 
 from telegram import File, InputFile, Update
 from telegram.ext import ContextTypes
 
 from app.config import Settings
+from app.file_utils import (
+    deduplicate_path,
+    file_too_large_text,
+    is_supported_document,
+    safe_filename,
+)
 from app.sessions import SessionStore, StoredImage
 from app.stirling import StirlingClient, StirlingError
 
 LOGGER = logging.getLogger(__name__)
-
-SUPPORTED_EXTENSIONS = {".jpg", ".jpeg", ".png", ".webp", ".bmp", ".gif"}
-SUPPORTED_MIME_TYPES = {
-    "image/jpeg",
-    "image/png",
-    "image/webp",
-    "image/bmp",
-    "image/gif",
-}
 
 
 def get_settings(context: ContextTypes.DEFAULT_TYPE) -> Settings:
@@ -102,7 +98,7 @@ async def image_message(update: Update, context: ContextTypes.DEFAULT_TYPE) -> N
         largest_photo = message.photo[-1]
         file_size = largest_photo.file_size or 0
         if file_size > settings.max_file_size_bytes:
-            await message.reply_text(_file_too_large_text(settings.max_file_size_bytes))
+            await message.reply_text(file_too_large_text(settings.max_file_size_bytes))
             return
 
         file = await context.bot.get_file(largest_photo.file_id)
@@ -111,10 +107,10 @@ async def image_message(update: Update, context: ContextTypes.DEFAULT_TYPE) -> N
         document = message.document
         file_size = document.file_size or 0
         if file_size > settings.max_file_size_bytes:
-            await message.reply_text(_file_too_large_text(settings.max_file_size_bytes))
+            await message.reply_text(file_too_large_text(settings.max_file_size_bytes))
             return
 
-        if not _is_supported_document(document.file_name or "", document.mime_type or ""):
+        if not is_supported_document(document.file_name or "", document.mime_type or ""):
             await message.reply_text("Unsupported file type. Send JPG, PNG, WEBP, BMP or GIF.")
             return
 
@@ -131,8 +127,8 @@ async def image_message(update: Update, context: ContextTypes.DEFAULT_TYPE) -> N
         )
         return
 
-    target_path = session.workspace / _safe_filename(filename)
-    target_path = _deduplicate_path(target_path)
+    target_path = session.workspace / safe_filename(filename)
+    target_path = deduplicate_path(target_path)
     await _download_to_path(file, target_path)
     stored_image = StoredImage(
         original_name=filename,
@@ -215,36 +211,3 @@ async def ensure_allowed(update: Update, context: ContextTypes.DEFAULT_TYPE) -> 
 async def _download_to_path(file: File, target_path: Path) -> None:
     target_path.parent.mkdir(parents=True, exist_ok=True)
     await file.download_to_drive(custom_path=str(target_path))
-
-
-def _safe_filename(filename: str) -> str:
-    cleaned = re.sub(r"[^A-Za-z0-9._-]+", "_", filename).strip("._")
-    return cleaned or "image"
-
-
-def _deduplicate_path(path: Path) -> Path:
-    if not path.exists():
-        return path
-
-    stem = path.stem
-    suffix = path.suffix
-    index = 1
-    while True:
-        candidate = path.with_name(f"{stem}_{index}{suffix}")
-        if not candidate.exists():
-            return candidate
-        index += 1
-
-
-def _is_supported_document(filename: str, mime_type: str) -> bool:
-    extension = Path(filename).suffix.lower()
-    if extension not in SUPPORTED_EXTENSIONS:
-        return False
-    if not mime_type:
-        return True
-    return mime_type in SUPPORTED_MIME_TYPES or mime_type.startswith("image/")
-
-
-def _file_too_large_text(max_file_size_bytes: int) -> str:
-    max_mb = max_file_size_bytes // (1024 * 1024)
-    return f"File is too large. Limit: {max_mb} MB."
