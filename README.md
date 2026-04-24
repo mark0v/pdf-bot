@@ -64,6 +64,14 @@ docker compose up -d --build
 docker compose logs -f pdf-bot
 ```
 
+### Deploy from local machine
+
+If your local SSH config already contains alias `PDF`, you can deploy from this repository with:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\scripts\deploy-vm.ps1
+```
+
 ## Notes
 
 - The bot uses long polling, so no inbound webhook is required.
