@@ -11,6 +11,7 @@ class SettingsTestCase(unittest.TestCase):
             "TELEGRAM_BOT_TOKEN": "token",
             "ALLOWED_USER_IDS": "1,2,3",
             "STIRLING_BASE_URL": "http://localhost:8080/",
+            "STIRLING_API_KEY": "secret-key",
             "MAX_FILE_SIZE_MB": "25",
             "STORAGE_DIR": "/tmp/pdf-bot",
             "LOG_LEVEL": "debug",
@@ -26,6 +27,7 @@ class SettingsTestCase(unittest.TestCase):
         self.assertEqual(settings.telegram_bot_token, "token")
         self.assertEqual(settings.allowed_user_ids, {1, 2, 3})
         self.assertEqual(settings.stirling_base_url, "http://localhost:8080")
+        self.assertEqual(settings.stirling_api_key, "secret-key")
         self.assertEqual(settings.max_file_size_bytes, 25 * 1024 * 1024)
         self.assertEqual(settings.log_level, "DEBUG")
         self.assertEqual(settings.stirling_request_timeout_sec, 45.0)
@@ -38,9 +40,9 @@ class SettingsTestCase(unittest.TestCase):
             "TELEGRAM_BOT_TOKEN": "token",
             "ALLOWED_USER_IDS": "",
             "STIRLING_BASE_URL": "http://localhost:8080",
+            "STIRLING_API_KEY": "secret-key",
         }
 
         with patch.dict(os.environ, env, clear=True):
             with self.assertRaises(RuntimeError):
                 Settings.from_env()
-

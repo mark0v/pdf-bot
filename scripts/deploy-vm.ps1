@@ -1,9 +1,23 @@
 param(
     [string]$VmAlias = "PDF",
-    [string]$RemoteDir = "/opt/pdf-bot"
+    [string]$RemoteDir = "~/pdf-bot"
 )
 
 $ErrorActionPreference = "Stop"
+
+function Invoke-External {
+    param(
+        [Parameter(Mandatory = $true)]
+        [scriptblock]$ScriptBlock,
+        [Parameter(Mandatory = $true)]
+        [string]$ErrorMessage
+    )
+
+    & $ScriptBlock
+    if ($LASTEXITCODE -ne 0) {
+        throw $ErrorMessage
+    }
+}
 
 $projectRoot = Split-Path -Parent $PSScriptRoot
 $requiredPaths = @(
@@ -24,19 +38,19 @@ foreach ($relativePath in $requiredPaths) {
 }
 
 Write-Host "Preparing remote directory $RemoteDir on $VmAlias"
-ssh $VmAlias "mkdir -p $RemoteDir"
+Invoke-External -ScriptBlock { ssh $VmAlias "mkdir -p $RemoteDir" } -ErrorMessage "Failed to prepare remote directory"
 
 Write-Host "Uploading project files"
-scp (Join-Path $projectRoot ".env") "${VmAlias}:${RemoteDir}/.env"
-scp (Join-Path $projectRoot ".dockerignore") "${VmAlias}:${RemoteDir}/.dockerignore"
-scp (Join-Path $projectRoot "docker-compose.yml") "${VmAlias}:${RemoteDir}/docker-compose.yml"
-scp (Join-Path $projectRoot "Dockerfile") "${VmAlias}:${RemoteDir}/Dockerfile"
-scp (Join-Path $projectRoot "requirements.txt") "${VmAlias}:${RemoteDir}/requirements.txt"
-scp (Join-Path $projectRoot "README.md") "${VmAlias}:${RemoteDir}/README.md"
-scp -r (Join-Path $projectRoot "app") "${VmAlias}:${RemoteDir}/"
+Invoke-External -ScriptBlock { scp (Join-Path $projectRoot ".env") "${VmAlias}:${RemoteDir}/.env" } -ErrorMessage "Failed to upload .env"
+Invoke-External -ScriptBlock { scp (Join-Path $projectRoot ".dockerignore") "${VmAlias}:${RemoteDir}/.dockerignore" } -ErrorMessage "Failed to upload .dockerignore"
+Invoke-External -ScriptBlock { scp (Join-Path $projectRoot "docker-compose.yml") "${VmAlias}:${RemoteDir}/docker-compose.yml" } -ErrorMessage "Failed to upload docker-compose.yml"
+Invoke-External -ScriptBlock { scp (Join-Path $projectRoot "Dockerfile") "${VmAlias}:${RemoteDir}/Dockerfile" } -ErrorMessage "Failed to upload Dockerfile"
+Invoke-External -ScriptBlock { scp (Join-Path $projectRoot "requirements.txt") "${VmAlias}:${RemoteDir}/requirements.txt" } -ErrorMessage "Failed to upload requirements.txt"
+Invoke-External -ScriptBlock { scp (Join-Path $projectRoot "README.md") "${VmAlias}:${RemoteDir}/README.md" } -ErrorMessage "Failed to upload README.md"
+Invoke-External -ScriptBlock { scp -r (Join-Path $projectRoot "app") "${VmAlias}:${RemoteDir}/" } -ErrorMessage "Failed to upload app directory"
 
 Write-Host "Starting bot on VM"
-ssh $VmAlias "cd $RemoteDir && docker compose up -d --build"
+Invoke-External -ScriptBlock { ssh $VmAlias "cd $RemoteDir && docker compose up -d --build" } -ErrorMessage "Failed to start Docker Compose on VM"
 
 Write-Host "Deployment complete"
-ssh $VmAlias "cd $RemoteDir && docker compose ps && docker compose logs --tail=50 pdf-bot"
+Invoke-External -ScriptBlock { ssh $VmAlias "cd $RemoteDir && docker compose ps && docker compose logs --tail=50 pdf-bot" } -ErrorMessage "Failed to read Docker Compose status on VM"

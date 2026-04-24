@@ -38,10 +38,14 @@ class StirlingClient:
                 "fitOption": self._settings.stirling_fit_option,
                 "colorType": self._settings.stirling_color_type,
             }
+            headers = {
+                "X-API-KEY": self._settings.stirling_api_key,
+            }
             async with httpx.AsyncClient(timeout=self._timeout) as client:
                 response = await client.post(
                     f"{self._settings.stirling_base_url}/api/v1/convert/img/pdf",
                     data=data,
+                    headers=headers,
                     files=files_to_upload,
                 )
 
@@ -78,4 +82,3 @@ def _guess_content_type(path: Path) -> str:
     if suffix == ".gif":
         return "image/gif"
     return "application/octet-stream"
-

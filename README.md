@@ -49,14 +49,14 @@ http://192.168.50.135:8080
 Suggested deployment directory on VM:
 
 ```text
-/opt/pdf-bot
+~/pdf-bot
 ```
 
 ### Deploy steps
 
 ```bash
-mkdir -p /opt/pdf-bot
-cd /opt/pdf-bot
+mkdir -p ~/pdf-bot
+cd ~/pdf-bot
 # copy project files here
 cp .env.example .env
 # edit .env with real values
@@ -78,3 +78,4 @@ powershell -ExecutionPolicy Bypass -File .\scripts\deploy-vm.ps1
 - `MAX_FILE_SIZE_MB` should stay conservative to avoid Telegram and memory issues.
 - `MAX_IMAGES_PER_BATCH` prevents oversized batches from overwhelming the bot.
 - The bot will refuse unsupported files before calling Stirling-PDF.
+- If Stirling-PDF login is enabled, set `STIRLING_API_KEY` in `.env` and the bot will send it as `X-API-KEY`.

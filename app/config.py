@@ -32,6 +32,7 @@ class Settings:
     telegram_bot_token: str
     allowed_user_ids: set[int]
     stirling_base_url: str
+    stirling_api_key: str
     max_file_size_bytes: int
     storage_dir: Path
     log_level: str
@@ -48,6 +49,7 @@ class Settings:
             telegram_bot_token=_require_env("TELEGRAM_BOT_TOKEN"),
             allowed_user_ids=_parse_allowed_user_ids(_require_env("ALLOWED_USER_IDS")),
             stirling_base_url=_require_env("STIRLING_BASE_URL").rstrip("/"),
+            stirling_api_key=_require_env("STIRLING_API_KEY"),
             max_file_size_bytes=max_file_size_mb * 1024 * 1024,
             storage_dir=storage_dir,
             log_level=os.getenv("LOG_LEVEL", "INFO").upper(),
