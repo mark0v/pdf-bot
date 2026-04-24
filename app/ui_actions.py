@@ -9,10 +9,10 @@ def normalize_action(text: str) -> str | None:
     mapping = {
         BUTTON_CONVERT.casefold(): "done",
         BUTTON_CLEAR.casefold(): "cancel",
+        "/convert": "done",
+        "/clear": "cancel",
         "/done": "done",
-        "/new": "new",
         "/cancel": "cancel",
-        "/status": "status",
         "/help": "help",
         "/start": "start",
     }

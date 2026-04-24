@@ -12,14 +12,11 @@ from telegram.ext import (
 from app.config import Settings
 from app.handlers import (
     action_button,
-    cancel_command,
+    clear_command,
     done_command,
-    fallback_text,
     help_command,
     image_message,
-    new_command,
     start_command,
-    status_command,
 )
 from app.sessions import SessionStore
 from app.stirling import StirlingClient
@@ -33,10 +30,10 @@ def build_application(settings: Settings) -> Application:
 
     application.add_handler(CommandHandler("start", start_command))
     application.add_handler(CommandHandler("help", help_command))
-    application.add_handler(CommandHandler("new", new_command))
-    application.add_handler(CommandHandler("status", status_command))
-    application.add_handler(CommandHandler("cancel", cancel_command))
+    application.add_handler(CommandHandler("clear", clear_command))
+    application.add_handler(CommandHandler("cancel", clear_command))
     application.add_handler(CommandHandler("done", done_command))
+    application.add_handler(CommandHandler("convert", done_command))
     application.add_handler(MessageHandler(filters.PHOTO | filters.Document.IMAGE, image_message))
     application.add_handler(
         MessageHandler(
@@ -44,7 +41,6 @@ def build_application(settings: Settings) -> Application:
             action_button,
         )
     )
-    application.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, fallback_text))
     return application
 
 

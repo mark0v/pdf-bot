@@ -74,32 +74,7 @@ async def help_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> No
     )
 
 
-async def new_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
-    if not await ensure_allowed(update, context):
-        return
-
-    session_store = get_session_store(context)
-    await session_store.reset(update.effective_user.id)
-    await update.effective_message.reply_text(
-        "Batch cleared. Send images and press Convert when ready.",
-        reply_markup=main_keyboard(),
-    )
-
-
-async def status_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
-    if not await ensure_allowed(update, context):
-        return
-
-    session_store = get_session_store(context)
-    session = await session_store.get(update.effective_user.id)
-    image_count = len(session.images) if session else 0
-    await update.effective_message.reply_text(
-        f"Current batch contains {image_count} image(s).",
-        reply_markup=main_keyboard(),
-    )
-
-
-async def cancel_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+async def clear_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     if not await ensure_allowed(update, context):
         return
 
@@ -239,7 +214,7 @@ async def action_button(update: Update, context: ContextTypes.DEFAULT_TYPE) -> N
         await done_command(update, context)
         return
     if action == "cancel":
-        await cancel_command(update, context)
+        await clear_command(update, context)
         return
 
     await fallback_text(update, context)
