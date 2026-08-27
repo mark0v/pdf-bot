@@ -115,7 +115,7 @@ Fill these values in `.env`:
   - comma-separated Telegram user IDs
   - example: `123456789,987654321`
 - `STIRLING_BASE_URL`
-  - example: `http://192.168.50.135:8080`
+  - example: `http://192.168.50.93:8080`
 - `STIRLING_API_KEY`
   - Stirling-PDF API key used as `X-API-KEY`
 
@@ -166,7 +166,7 @@ The bot already supports that through `STIRLING_API_KEY`.
 Example target URL:
 
 ```text
-http://192.168.50.135:8080
+http://192.168.50.93:8080
 ```
 
 ## Local development
